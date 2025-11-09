@@ -1,0 +1,439 @@
+<!-- dashboard.html -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Smart Rural Assistant — Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      min-height: 100vh;
+      background-image: url('https://www.kaashivinfotech.com/blog/wp-content/uploads/2025/02/AI-agriculture.jpg');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    .overlay {
+      backdrop-filter: blur(6px);
+      background: linear-gradient(180deg, rgba(2,6,23,0.48), rgba(255,255,255,0.08));
+      min-height: 100vh;
+    }
+    .card {
+      background: linear-gradient(180deg, rgba(208, 109, 109, 0.95), rgba(49, 186, 51, 0.9));
+      border-radius: 14px;
+      box-shadow: 0 8px 30px rgba(2,6,23,0.16);
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay">
+    <header class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <button id="hamburger" class="p-2 bg-white/80 rounded-md shadow-md" aria-label="Open menu">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-lg flex items-center justify-center font-bold text-white" style="background:linear-gradient(135deg,#16a34a,#06b6d4)">SR</div>
+          <div>
+            <div id="brandTitle" class="text-white text-xl font-bold drop-shadow">Smart Rural Assistant</div>
+            <div id="brandSubtitle" class="text-white/80 text-sm">Helping fill forms & discover schemes</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <select id="langSelect" aria-label="Choose language" class="rounded px-3 py-2 bg-white/90">
+          <option value="en">English</option>
+          <option value="hi">हिन्दी</option>
+          <option value="kn">ಕನ್ನಡ</option>
+        </select>
+
+        <button id="btnLogout" class="px-3 py-2 rounded bg-white/90 text-slate-700">Logout</button>
+      </div>
+    </header>
+
+    <aside id="drawer" class="fixed left-4 top-20 w-64 bg-white/95 card p-4 shadow-lg rounded-lg transform -translate-x-2 -translate-y-2 hidden z-40" aria-hidden="true">
+      <div class="font-semibold mb-3">Menu</div>
+      <ul class="space-y-2 text-sm">
+        <li><button class="w-full text-left px-2 py-2 rounded hover:bg-slate-50" onclick="openProfile()">Profile</button></li>
+        <li><button class="w-full text-left px-2 py-2 rounded hover:bg-slate-50" onclick="openUploads()">Uploads</button></li>
+        <li><button class="w-full text-left px-2 py-2 rounded hover:bg-slate-50" onclick="openSchemes()">My Schemes</button></li>
+        <li><button class="w-full text-left px-2 py-2 rounded hover:bg-slate-50" onclick="openSettings()">Settings</button></li>
+        <li><button class="w-full text-left px-2 py-2 rounded hover:bg-slate-50" onclick="openHelp()">Help</button></li>
+        <li><button class="w-full text-left px-2 py-2 rounded hover:bg-slate-50 text-red-600" onclick="doLogout()">Logout</button></li>
+      </ul>
+    </aside>
+
+    <main class="max-w-7xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-4 gap-6">
+      <section class="lg:col-span-3 card p-6">
+        <div class="flex items-start justify-between">
+          <div>
+            <h1 id="greet" class="text-2xl font-bold text-slate-800">Thank you for logging in</h1>
+            <p id="subgreet" class="text-sm text-slate-600 mt-1">Select language and start the assistant to help fill forms step-by-step.</p>
+          </div>
+          <div class="text-right">
+            <div id="userName" class="text-sm font-semibold text-slate-800">User</div>
+            <div id="userMobile" class="text-xs text-slate-500">Mobile hidden</div>
+            <div id="langBadge" class="mt-2 inline-block px-2 py-1 bg-emerald-100 text-emerald-700 rounded text-xs font-semibold">English</div>
+          </div>
+        </div>
+
+        <div class="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="lg:col-span-2">
+            <label id="labelInput" class="text-sm font-semibold text-slate-700">Ask Assistant / Paste a form line</label>
+            <textarea id="inputText" rows="4" class="w-full mt-2 p-3 border rounded focus:ring-2" placeholder="Type form line..."></textarea>
+
+            <div class="flex gap-3 mt-3">
+              <button id="btnAsk" class="px-4 py-2 rounded bg-emerald-600 text-white hover:bg-emerald-700">Ask Assistant</button>
+              <button id="btnVoice" class="px-4 py-2 rounded border">🎙 Voice</button>
+              <button id="btnClear" class="px-4 py-2 rounded border">Clear</button>
+
+              <label class="flex items-center gap-2 px-3 py-2 border rounded cursor-pointer">
+                <input id="fileInput" type="file" accept=".png,.jpg,.jpeg,.pdf,.txt" class="hidden" />
+                <span id="labelUpload">Upload Form</span>
+              </label>
+            </div>
+
+            <div id="chatArea" class="mt-6 space-y-4">
+              <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold">AI</div>
+                <div class="p-3 rounded-lg bg-white">
+                  <div id="assistantTitle" class="text-sm font-semibold">Assistant ready</div>
+                  <div id="assistantDesc" class="text-xs text-slate-500 mt-1">Ask me about any field (Aadhaar, bank, income proof...)</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="space-y-4">
+            <div class="p-4 rounded-lg bg-white">
+              <h4 id="prereqHeading" class="font-semibold text-slate-800">Document Prerequisites</h4>
+              <ul id="prereqList" class="mt-3 space-y-2 text-sm text-slate-700">
+                <li>No document selected yet.</li>
+              </ul>
+            </div>
+
+            <div class="p-4 rounded-lg bg-white">
+              <h4 id="schemesHeading" class="font-semibold text-slate-800">Suggested Schemes</h4>
+              <div id="schemesList" class="mt-3 space-y-2 text-sm text-slate-700">
+                <div>No suggestions yet.</div>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-lg bg-white text-sm text-slate-700">
+              <strong id="quickTipsTitle">Quick Tips</strong>
+              <ol id="quickTips" class="list-decimal ml-5 mt-2 text-slate-600">
+                <li>Keep Aadhaar & bank passbook ready.</li>
+                <li>Keep pancard,voterid,income certificate and caste certificate & land documents ready.</li>
+                <li>Use clear scan (300 DPI) for documents.</li>
+              </ol>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <aside class="space-y-4">
+        <div class="p-4 rounded-lg bg-white">
+          <div class="flex items-center justify-between">
+            <div>
+              <div id="uploadsText" class="text-sm text-slate-500">Uploads</div>
+              <div id="uploadsCount" class="text-xl font-semibold">0</div>
+            </div>
+            <div>
+              <button id="viewUploads" class="px-3 py-1 bg-emerald-50 text-emerald-700 rounded">View</button>
+            </div>
+          </div>
+          <div class="mt-4 text-xs text-slate-500">Recent uploaded forms appear here</div>
+        </div>
+
+        <div class="p-4 rounded-lg bg-white space-y-2">
+          <button id="downloadBtn" class="w-full px-3 py-2 bg-indigo-600 text-white rounded">Download PDF</button>
+          <button id="submitBtn" class="w-full px-3 py-2 border rounded">Submit Secure</button>
+          <button id="deleteBtn" class="w-full px-3 py-2 bg-red-600 text-white rounded">Delete Forever</button>
+        </div>
+
+        <div class="p-3 text-xs text-slate-200/80 bg-black/30 rounded">
+          Uses AES-256 encryption & secure sessions over HTTPS.
+        </div>
+      </aside>
+    </main>
+    <footer class="site-footer mt-8 py-4">
+      <div class="max-w-7xl mx-auto px-4 text-center text-sm">
+        © <span id="year"></span> Smart Rural Assistant  All rights reserved.
+      </div>
+    </footer>
+  </div>
+
+<script>
+const API_BASE = ""; // same origin
+const $ = id => document.getElementById(id);
+let currentUserName = null;
+let recognition = null;
+let listening = false;
+
+/* translations as before (omitted here for brevity) - copy from your existing TRANSLATIONS object */
+const TRANSLATIONS = {
+  en: { brandTitle:"Smart Rural Assistant", brandSubtitle:"Helping fill forms & discover schemes", greet:"Thank you for logging in", subgreet:"Select language and start the assistant to help fill forms step-by-step.", inputLabel:"Ask Assistant / Paste a form line", uploadLabel:"Upload Form", assistantReady:"Assistant ready", assistantDesc:"Ask me about any field (Aadhaar, bank, income proof...)", prereqHeading:"Document Prerequisites", schemesHeading:"Suggested Schemes", quickTipsTitle:"Quick Tips", uploadsText:"Uploads", langBadge:"English", btnAsk:"Ask Assistant", btnClear:"Clear", btnDownload:"Download PDF", btnSubmit:"Submit Secure", btnDelete:"Delete Forever", userDefault:"User", uploadsPlaceholder:"Recent uploaded forms appear here"},
+  hi: { brandTitle:"स्मार्ट ग्रामीण सहायक", brandSubtitle:"फॉर्म भरने और योजनाएँ खोजने में सहायता", greet:"लॉगिन करने के लिए धन्यवाद", subgreet:"भाषा चुनें और चरण-दर-चरण सहायता प्राप्त करें।", inputLabel:"सहायक से पूछें / फॉर्म की लाइन चिपकाएँ", uploadLabel:"फॉर्म अपलोड करें", assistantReady:"सहायक तैयार है", assistantDesc:"किसी भी फ़ील्ड के बारे में पूछें (आधार, बैंक, आय प्रमाण...)", prereqHeading:"दस्तावेज़ आवश्यकताएँ", schemesHeading:"प्रस्तावित योजनाएँ", quickTipsTitle:"त्वरित सुझाव", uploadsText:"अपलोड", langBadge:"हिन्दी", btnAsk:"सहायता लें", btnClear:"मिटाएं", btnDownload:"PDF डाउनलोड", btnSubmit:"सुरक्षित सबमिट", btnDelete:"हमेशा हटाएँ", userDefault:"उपयोगकर्ता", uploadsPlaceholder:"हाल ही में अपलोड किए गए फ़ोर्म यहाँ दिखेंगे"},
+  kn: { brandTitle:"ಸ್ಮಾರ್ಟ್ ಗ್ರಾಮೀಣ ಸಹಾಯಕ", brandSubtitle:"ಫಾರ್ಮ್ ಭರಿಸಲು ಮತ್ತು ಯೋಜನೆಗಳನ್ನು ಕಂಡುಹಿಡಿಯಲು ಸಹಾಯ", greet:"ಲಾಗಿನ್ ಮಾಡಿದಕ್ಕಾಗಿ ಧನ್ಯವಾದಗಳು", subgreet:"ಭાષೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ ಮತ್ತು ಹಂತದ ಮೂಲಕ ಸಹಾಯ ಪಡೆದುಕೊಳ್ಳಿ.", inputLabel:"ಸಹಾಯಕನನ್ನು ಕೇಳಿ / ಫಾರ್ಮ್ ಪಂಕ್ತಿಯನ್ನು ಪೇಸ್ಟ್ ಮಾಡಿ", uploadLabel:"ಫಾರ್ಮ್ ಅಪ್ಲೋಡ್ ಮಾಡಿ", assistantReady:"ಸಹಾಯಕ ಸಿದ್ದವಾಗಿದೆ", assistantDesc:"ಯಾವುದೇ ಕ್ಷೇತ್ರದ ಬಗ್ಗೆ ಕೇಳಿ (ಆಧಾರ್, ಬ್ಯಾಂಕ್, ಆದಾಯ ಪ್ರಮಾಣ...)", prereqHeading:"ದಾಖಲೆ ಅಗತ್ಯತೆಗಳು", schemesHeading:"ಸೂಚಿತ ಯೋಜನೆಗಳು", quickTipsTitle:"ತ್ವರಿತ ಸಲಹೆಗಳು", uploadsText:"ಅಪ್ಲೋಡ್ಗಳು", langBadge:"ಕನ್ನಡ", btnAsk:"ಸಹಾಯ ಕೇಳಿ", btnClear:"ಸೇರಿಸು", btnDownload:"PDF ಡೌನ್ಲೋಡ್", btnSubmit:"ಸುರಕ್ಷಿತ ಸಲ್ಲಿಸಿ", btnDelete:"ಶಾಶ್ವತವಾಗಿ ಅಳಿಸಿ", userDefault:"ಬಳಕೆದಾರ", uploadsPlaceholder:"ಇತ್ತೀಚಿನ ಅಪ್ಲೋಡ್ ಮಾಡಿದ ಫಾರ್ಮ್ಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ"}
+};
+
+function applyTranslations(lang){
+  const t = TRANSLATIONS[lang]||TRANSLATIONS.en;
+  $('brandTitle').innerText = t.brandTitle;
+  $('brandSubtitle').innerText = t.brandSubtitle;
+  $('labelInput').innerText = t.inputLabel;
+  $('labelUpload').innerText = t.uploadLabel;
+  $('assistantTitle').innerText = t.assistantReady;
+  $('assistantDesc').innerText = t.assistantDesc;
+  $('prereqHeading').innerText = t.prereqHeading;
+  $('schemesHeading').innerText = t.schemesHeading;
+  $('quickTipsTitle').innerText = t.quickTipsTitle;
+  $('uploadsText').innerText = t.uploadsText;
+  $('langBadge').innerText = t.langBadge;
+  $('btnAsk') && ( $('btnAsk').innerText = t.btnAsk );
+  $('btnClear') && ( $('btnClear').innerText = t.btnClear );
+  $('downloadBtn') && ( $('downloadBtn').innerText = t.btnDownload );
+  $('submitBtn') && ( $('submitBtn').innerText = t.btnSubmit );
+  $('deleteBtn') && ( $('deleteBtn').innerText = t.btnDelete );
+  $('inputText').placeholder = t.inputLabel + '...';
+  localStorage.setItem('sra_lang', lang);
+  updateDynamicTexts();
+}
+
+function updateDynamicTexts(){
+  const lang = $('langSelect').value;
+  const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
+  const name = currentUserName || t.userDefault || 'User';
+  $('greet').innerText = `${t.greet}${name ? (', ' + name) : ''}`;
+  $('subgreet').innerText = t.subgreet;
+  $('userName').innerText = name;
+  $('langBadge').innerText = t.langBadge;
+}
+
+/* init language */
+const SAVED_LANG = localStorage.getItem('sra_lang') || 'en';
+$('langSelect').value = SAVED_LANG;
+applyTranslations(SAVED_LANG);
+
+/* drawer toggle */
+$('hamburger').addEventListener('click', ()=> {
+  const d = $('drawer');
+  d.classList.toggle('hidden');
+  d.setAttribute('aria-hidden', d.classList.contains('hidden') ? 'true' : 'false');
+});
+
+/* fetch user info */
+async function fetchUserInfo(){
+  try {
+    const res = await fetch(API_BASE + '/get_user_info', { credentials: 'include' });
+    if (!res.ok) return;
+    const j = await res.json();
+    currentUserName = j.name || null;
+    $('userName').innerText = currentUserName || (TRANSLATIONS[$('langSelect').value].userDefault);
+    updateDynamicTexts();
+  } catch(e){
+    console.warn("get_user_info failed", e);
+  }
+}
+fetchUserInfo();
+
+/* chat helpers */
+function escapeHtml(s){ return (s||'').toString().replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
+function appendMessage(who, text){
+  const chat = $('chatArea');
+  const wrapper = document.createElement('div');
+  wrapper.className = 'flex items-start gap-3';
+  const icon = document.createElement('div');
+  icon.className = 'w-10 h-10 rounded-full flex items-center justify-center font-bold';
+  icon.style.background = (who==='user') ? '#d1fae5' : '#eef2ff';
+  icon.style.color = (who==='user') ? '#065f46' : '#1e3a8a';
+  const lang = $('langSelect').value;
+  icon.innerText = (who==='user') ? ( lang === 'hi' ? 'आप' : lang === 'kn' ? 'ನೀವು' : 'You') : ( lang === 'hi' ? 'सहायक' : lang === 'kn' ? 'ಸಹಾಯಕ' : 'AI');
+  const bubble = document.createElement('div');
+  bubble.className = 'p-3 rounded-lg bg-white';
+  bubble.innerHTML = `<div class="text-sm font-semibold">${who === 'user' ? ( lang === 'hi' ? 'आप' : lang === 'kn' ? 'ನೀವು' : 'You') : ( lang === 'hi' ? 'सहायक' : lang === 'kn' ? 'ಸಹಾಯಕ' : 'Assistant')}</div>
+                      <div class="text-sm text-slate-700 mt-1">${escapeHtml(text)}</div>`;
+  wrapper.appendChild(icon); wrapper.appendChild(bubble);
+  chat.prepend(wrapper);
+}
+
+/* ask AI */
+$('btnAsk').addEventListener('click', async ()=>{
+  const text = $('inputText').value.trim();
+  const lang = $('langSelect').value;
+  if(!text){ alert(lang==='hi'?'कृपया कुछ लिखें':lang==='kn'?'ದಯವಿಟ್ಟು ಬರೆಯಿರಿ':'Please type something'); return; }
+  appendMessage('user', text);
+  appendMessage('assistant', (lang==='hi'?'सोच रहा है...':lang==='kn'?'ಯೋಚಿಸುತ್ತಿದೆ...':'Thinking...'));
+  try {
+    const res = await fetch(API_BASE + '/ask_ai', {
+      method: 'POST',
+      credentials: 'include',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ question:text, lang })
+    });
+    const data = await res.json();
+    const chat = $('chatArea'); if(chat.firstChild) chat.removeChild(chat.firstChild);
+    if(data.error){
+      appendMessage('assistant', data.error);
+      return;
+    }
+    appendMessage('assistant', data.response || 'No answer');
+    // simple prereq extraction for UI
+    updatePrereqsFromText(data.response || text, lang);
+  } catch(e){
+    console.error(e);
+    appendMessage('assistant', 'Server error');
+  }
+});
+
+/* voice input + output using Web Speech API */
+$('btnVoice').addEventListener('click', ()=>{
+  if(!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)){
+    alert('Voice not supported in this browser');
+    return;
+  }
+  if(listening){
+    stopListening();
+  } else {
+    startListening();
+  }
+});
+
+function startListening(){
+  const langCode = $('langSelect').value === 'hi' ? 'hi-IN' : ($('langSelect').value === 'kn' ? 'kn-IN' : 'en-IN');
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SpeechRecognition();
+  recognition.lang = langCode;
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+  recognition.onresult = (e)=>{
+    const text = e.results[0][0].transcript;
+    $('inputText').value = text;
+  };
+  recognition.onend = ()=>{ listening=false; $('btnVoice').innerText = '🎙 Voice'; };
+  recognition.onerror = (e)=>{ console.error(e); listening=false; $('btnVoice').innerText='🎙 Voice'; alert('Voice error'); };
+  recognition.start();
+  listening = true;
+  $('btnVoice').innerText = '⏹ Stop';
+}
+
+function stopListening(){
+  if(recognition){ recognition.stop(); recognition = null; }
+  listening = false;
+  $('btnVoice').innerText = '🎙 Voice';
+}
+
+/* speak function (text-to-speech) */
+function speak(text, lang){
+  if(!('speechSynthesis' in window)) return;
+  const utter = new SpeechSynthesisUtterance(text);
+  if(lang === 'hi') utter.lang = 'hi-IN';
+  else if(lang === 'kn') utter.lang = 'kn-IN';
+  else utter.lang = 'en-IN';
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(utter);
+}
+
+/* file upload (OCR) */
+$('fileInput').addEventListener('change', async (e)=>{
+  const f = e.target.files[0];
+  const lang = $('langSelect').value;
+  if(!f) return;
+  appendMessage('user', `${f.name}`);
+  appendMessage('assistant', lang==='hi'?'पाठ निकाल रहे हैं...':lang==='kn'?'ಪಠ್ಯಗಳನ್ನು ಹೊರಹೊಮ್ಮಲಾಗುತ್ತಿದೆ...':'Extracting text...');
+  const fd = new FormData(); fd.append('file', f); fd.append('lang', lang);
+  try {
+    const res = await fetch(API_BASE + '/upload', { method:'POST', credentials:'include', body: fd });
+    const data = await res.json();
+    const chat = $('chatArea'); if(chat.firstChild) chat.removeChild(chat.firstChild);
+    if(data.error){
+      appendMessage('assistant', data.error || 'OCR failed');
+      return;
+    }
+    appendMessage('assistant', data.explanation || (lang==='hi'?'कोई पाठ नहीं मिला':lang==='kn'?'ಯಾವುದೇ ಪಠ್ಯ ಕಂಡುಬಂದಿಲ್ಲ':'No text extracted'));
+    // show schemes
+    renderSchemes(Array.isArray(data.schemes)?data.schemes:[]);
+    updatePrereqsFromText(data.explanation || data.extracted_text || '', lang);
+    $('uploadsCount').innerText = String(Number($('uploadsCount').innerText||'0')+1);
+    // optional speech
+    speak(data.explanation || 'Text extracted', lang);
+  } catch(e){
+    console.error(e);
+    appendMessage('assistant', 'OCR failed');
+  }
+});
+
+/* simple prereq extraction */
+function updatePrereqsFromText(text, lang){
+  text = (text||'').toLowerCase();
+  const arr = [];
+  if(text.includes('aadhaar') || text.includes('aadhar') || text.includes('आधार') || text.includes('ಆಧಾರ್')) arr.push(lang==='hi'?'आधार कार्ड (कॉपी)':'Aadhaar card (copy)');
+  if(text.includes('income') || text.includes('income certificate') || text.includes('आय') || text.includes('ಆದಾಯ')) arr.push(lang==='hi'?'आय प्रमाण पत्र':'Income certificate');
+  if(text.includes('bank') || text.includes('passbook') || text.includes('बैंक') || text.includes('ಬ್ಯಾಂಕ್')) arr.push(lang==='hi'?'बैंक पासबुक / चेक':'Bank passbook / cancelled cheque');
+  if(arr.length===0) arr.push(lang==='hi'?'संबंधित पहचान दस्तावेज़ की स्पष्ट स्कैन कॉपी':'Clear scanned copies of relevant ID documents');
+  const ul = $('prereqList'); ul.innerHTML = '';
+  arr.forEach(it=>{
+    const li = document.createElement('li'); li.className='text-sm text-slate-700'; li.innerText = it; ul.appendChild(li);
+  });
+}
+
+/* render schemes */
+function renderSchemes(schemes){
+  const box = $('schemesList'); box.innerHTML = '';
+  const lang = $('langSelect').value;
+  if(!schemes || schemes.length===0){ box.innerHTML = `<div class="text-slate-500">${lang==='hi'?'कोई सुझाव नहीं':'No suggestions yet'}</div>`; return; }
+  schemes.forEach(s=>{
+    const el = document.createElement('div'); el.className = 'p-2 rounded border text-sm bg-indigo-50 text-indigo-700'; el.innerText = s;
+    box.appendChild(el);
+  });
+}
+
+/* logout */
+$('btnLogout').addEventListener('click', async ()=>{
+  try {
+    await fetch(API_BASE + '/logout', { method:'POST', credentials:'include' });
+  } catch(e){}
+  window.location.href = (API_BASE||'') + '/login';
+});
+
+/* other menu stubs */
+function openProfile(){ alert('Open Profile (implement)'); }
+function openUploads(){ alert('Uploads (implement)'); }
+function openSchemes(){ alert('My Schemes (implement)'); }
+function openSettings(){ alert('Settings (implement)'); }
+function openHelp(){ alert('Help: contact admin'); }
+
+/* download / generate PDF */
+$('downloadBtn').addEventListener('click', async ()=>{
+  // take last assistant text (very simple) and request PDF
+  const content = Array.from(document.querySelectorAll('#chatArea .p-3 .text-sm + div')).map(d=>d.innerText).join('\n\n');
+  try {
+    const res = await fetch(API_BASE + '/generate_pdf', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      credentials: 'include',
+      body: JSON.stringify({ user_name: currentUserName || 'User', content })
+    });
+    const j = await res.json();
+    if(j.path){
+      // show link to download file (Flask serves it from temp; for demo we return path only)
+      alert('PDF created at: ' + j.path + '\nOpen file from server temp folder.');
+    } else {
+      alert('PDF creation failed');
+    }
+  } catch(e){ console.error(e); alert('PDF error'); }
+});
+
+document.getElementById('year').innerText = (new Date()).getFullYear();
+
+/* initial fetch of user info already done above; also bind language change */
+$('langSelect').addEventListener('change', (e)=> applyTranslations(e.target.value));
+</script>
+</body>
+</html>
